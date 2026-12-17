@@ -4,7 +4,7 @@ import defaultOgImage from './assets/og-default.png';
 export const site = {
   name: 'Melanies Blog',
   description: 'Gedanken, Geschichten und Notizen.',
-  url: 'https://example.com', // TODO: echte Domain eintragen
+  url: 'https://melanieschuster.de', // TODO: echte Domain eintragen
   locale: 'de', // 'de' | 'en' | 'ko' | 'hu' — UI strings come from src/i18n/<locale>.ts
   author: 'Melanie',
   defaultOgImage, // 1200×630. A post's heroImage takes precedence
