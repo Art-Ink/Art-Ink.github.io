@@ -1,0 +1,37 @@
+name: Mailbox test
+
+# Manual check: can GitHub log in to the comment mailbox? Logs are public, so no mailbox data is printed.
+on: workflow_dispatch
+
+permissions: {}
+
+jobs:
+  login:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - shell: python
+        env:
+          IMAP_HOST: ${{ vars.COMMENTS_IMAP_HOST || 'imap.gmx.net' }}
+          IMAP_USER: ${{ secrets.COMMENTS_IMAP_USER }}
+          IMAP_PASSWORD: ${{ secrets.COMMENTS_IMAP_PASSWORD }}
+        run: |
+          import imaplib, os, sys
+
+          user, password = os.environ["IMAP_USER"], os.environ["IMAP_PASSWORD"]
+          if not user or not password:
+              sys.exit("Secrets are missing")
+          try:
+              box = imaplib.IMAP4_SSL(os.environ["IMAP_HOST"], 993, timeout=30)
+          except OSError as e:
+              sys.exit(f"Connection failed: {type(e).__name__}")
+          try:
+              box.login(user, password)
+          except imaplib.IMAP4.error:
+              sys.exit("Connected, but the login was rejected")
+          print("Login: ok")
+          status, _ = box.select("Freigegeben", readonly=True)
+          print("Folder Freigegeben:", "found" if status == "OK" else "not found")
+          box.logout()
+          if status != "OK":
+              sys.exit(1)
