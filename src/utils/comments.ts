@@ -1,6 +1,6 @@
 // Approved comments, written by scripts/comments/fetch_comments.py before the build.
 // The file is git-ignored; without it (local builds, CI) every post has no comments.
-import { existsSync, readFileSync } from 'node:fs';
+// import.meta.glob resolves at build time and returns nothing when the file is missing.
 
 export interface Comment {
   id: string;
@@ -10,13 +10,10 @@ export interface Comment {
   date: string; // ISO 8601, Europe/Berlin
 }
 
-const FILE = new URL('../data/comments.json', import.meta.url);
+const files = import.meta.glob<Record<string, Comment[]>>('../data/comments.json', {
+  eager: true,
+  import: 'default',
+});
+const all: Record<string, Comment[]> = Object.values(files)[0] ?? {};
 
-let cache: Record<string, Comment[]> | undefined;
-
-export function commentsFor(postId: string): Comment[] {
-  cache ??= existsSync(FILE)
-    ? (JSON.parse(readFileSync(FILE, 'utf-8')) as Record<string, Comment[]>)
-    : {};
-  return cache[postId] ?? [];
-}
+export const commentsFor = (postId: string): Comment[] => all[postId] ?? [];
