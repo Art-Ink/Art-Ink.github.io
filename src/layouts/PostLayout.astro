@@ -74,7 +74,7 @@ const jsonLd = [
         class="mt-10 w-full rounded"
       />
     )}
-    <div class:list={['prose mt-12', blog.dropCap && 'drop-cap']}>
+    <div class:list={['prose mt-12 sm:text-justify sm:hyphens-auto', blog.dropCap && 'drop-cap']}>
       <slot />
     </div>
     <footer class="border-border mt-16 space-y-6 border-t pt-8">
