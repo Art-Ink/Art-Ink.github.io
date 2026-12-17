@@ -32,3 +32,16 @@ jobs:
           # files by default -- without this the report is silently never uploaded.
           include-hidden-files: true
           if-no-files-found: warn
+
+  comments-script:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: scripts/comments
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run pyrefly check
+      - run: uv run pytest

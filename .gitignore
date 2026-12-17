@@ -29,3 +29,13 @@ pnpm-debug.log*
 
 # local planning notes
 planning/
+
+# comments, fetched from the mailbox at deploy time
+src/data/comments.json
+public/comments-version.txt
+
+# python
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/

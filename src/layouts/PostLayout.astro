@@ -2,9 +2,12 @@
 import { Image } from 'astro:assets';
 import katexCss from 'katex/dist/katex.min.css?url';
 import BaseLayout from './BaseLayout.astro';
+import CommentForm from '../components/blog/CommentForm.astro';
+import CommentList from '../components/blog/CommentList.astro';
 import TagList from '../components/blog/TagList.astro';
-import { blog, site } from '../config';
+import { blog, comments, site } from '../config';
 import { useT } from '../i18n/t';
+import { commentsFor } from '../utils/comments';
 import { formatDate, type Post } from '../utils/posts';
 
 const t = useT(Astro.currentLocale);
@@ -77,6 +80,12 @@ const jsonLd = [
     <div class:list={['prose mt-12 sm:text-justify sm:hyphens-auto', blog.dropCap && 'drop-cap']}>
       <slot />
     </div>
+    {(comments.enabled || import.meta.env.DEV) && (
+      <>
+        <CommentList comments={commentsFor(post.id)} />
+        <CommentForm postId={post.id} />
+      </>
+    )}
     <footer class="border-border mt-16 space-y-6 border-t pt-8">
       <TagList tags={tags} />
       <p class="font-sans text-sm">

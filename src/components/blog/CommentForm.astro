@@ -1,0 +1,208 @@
+---
+// Comment form below a post. Sends to Formdall in the background; comments appear after review.
+// The ALTCHA captcha script is loaded from Formdall only once someone uses the form.
+import { comments } from '../../config';
+import { useT } from '../../i18n/t';
+import Button from '../ui/Button.astro';
+
+interface Props {
+  postId: string;
+}
+const { postId } = Astro.props;
+const t = useT(Astro.currentLocale);
+
+const messages = {
+  sending: t.commentSending,
+  success: t.commentSuccess,
+  captcha_failed: t.commentErrorCaptcha,
+  quota_exceeded: t.commentErrorQuota,
+  error: t.commentError,
+};
+const field =
+  'border-foreground/50 bg-background focus-visible:border-primary w-full rounded-xs border px-4 py-2.5 font-sans text-sm';
+---
+
+<section class="border-border mt-16 border-t pt-8" aria-labelledby="comment-form-title">
+  <h2 id="comment-form-title" class="text-2xl">
+    {t.commentFormTitle}
+  </h2>
+  <p class="text-muted mt-2 font-sans text-sm">
+    {t.commentNote} <a href="/datenschutz/#kommentare">{t.commentPrivacy}</a>
+  </p>
+  <noscript>
+    <p class="mt-4 font-sans text-sm">{t.commentNoScript}</p>
+  </noscript>
+  <form
+    action={comments.action}
+    method="post"
+    class="comment-form mt-6 space-y-4"
+    data-messages={JSON.stringify(messages)}
+    data-captcha={JSON.stringify(t.captcha)}
+    data-locale={Astro.currentLocale ?? 'de'}
+  >
+    <input type="hidden" name="post" value={postId} />
+    <div>
+      <label for="comment-name" class="font-sans text-sm">
+        {t.nameLabel}
+      </label>
+      <input
+        id="comment-name"
+        name="name"
+        type="text"
+        required
+        maxlength="80"
+        autocomplete="nickname"
+        class:list={[field, 'mt-1 min-h-11']}
+      />
+    </div>
+    <div>
+      <label for="comment-message" class="font-sans text-sm">
+        {t.commentLabel}
+      </label>
+      <textarea
+        id="comment-message"
+        name="message"
+        required
+        maxlength="3000"
+        rows="6"
+        class:list={[field, 'mt-1']}
+      ></textarea>
+    </div>
+    {/* Honeypot: off-screen, filled only by bots */}
+    <input
+      type="text"
+      name={comments.honeypot}
+      tabindex="-1"
+      autocomplete="off"
+      aria-hidden="true"
+      class="absolute -left-[9999px]"
+    />
+    <altcha-widget
+      challenge="https://api.formdall.de/api/v1/altcha/challenge"
+      name="altcha"
+    ></altcha-widget>
+    <div class="flex flex-wrap items-center gap-4">
+      <Button as="button" type="submit">
+        {t.commentSubmit}
+      </Button>
+      <p class="comment-status font-sans text-sm" role="status" aria-live="polite"></p>
+    </div>
+  </form>
+</section>
+
+<style>
+  altcha-widget {
+    display: block;
+    --altcha-max-width: 100%;
+    --altcha-border-radius: 2px;
+    --altcha-border-color: var(--color-muted);
+    --altcha-color-base: var(--color-background);
+    --altcha-color-base-content: var(--color-foreground);
+    --altcha-color-primary: var(--color-primary);
+    --altcha-color-primary-content: var(--color-background);
+    --altcha-shadow: none;
+  }
+</style>
+
+<script>
+  // ------------------------------------------------------------------
+  // Captcha script: loaded once, on first use of any comment form
+  // ------------------------------------------------------------------
+  const WIDGET = 'https://api.formdall.de/api/v1/altcha/widget.js';
+
+  type Widget = HTMLElement & {
+    verify?: () => Promise<{ payload?: string } | undefined>;
+    getState?: () => string;
+    setState?: (state: string) => void;
+  };
+  type Altcha = {
+    i18n: { set: (lang: string, strings: Record<string, string>) => void };
+  };
+
+  let loading: Promise<void> | undefined;
+  function loadWidget(lang: string, strings: Record<string, string>) {
+    loading ??= new Promise<void>((resolve, reject) => {
+      const script = document.createElement('script');
+      script.type = 'module';
+      script.src = WIDGET;
+      script.onload = () => resolve();
+      script.onerror = () => {
+        loading = undefined;
+        script.remove();
+        reject(new Error('captcha script'));
+      };
+      document.head.append(script);
+    })
+      .then(() => customElements.whenDefined('altcha-widget'))
+      .then(() => {
+        (globalThis as { $altcha?: Altcha }).$altcha?.i18n.set(lang, strings);
+      });
+    return loading;
+  }
+
+  // ------------------------------------------------------------------
+  // Forms: the check runs in the background once the form is used,
+  // so the required tick box is usually ticked before sending
+  // ------------------------------------------------------------------
+  for (const form of document.querySelectorAll<HTMLFormElement>('form.comment-form')) {
+    const messages = JSON.parse(form.dataset.messages ?? '{}') as Record<string, string>;
+    const strings = JSON.parse(form.dataset.captcha ?? '{}') as Record<string, string>;
+    const lang = form.dataset.locale ?? 'de';
+    const status = form.querySelector<HTMLElement>('.comment-status')!;
+    const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    const widget = form.querySelector<Widget>('altcha-widget')!;
+    let payload: string | undefined;
+    let busy = false;
+
+    widget.addEventListener('statechange', (event) => {
+      const { state, payload: next } = (event as CustomEvent<{ state?: string; payload?: string }>)
+        .detail;
+      payload = state === 'verified' ? next : undefined;
+    });
+
+    const prepare = () =>
+      loadWidget(lang, strings)
+        .then(() => (payload ? undefined : widget.verify?.()))
+        .catch(() => {});
+    form.addEventListener('focusin', prepare, { once: true });
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (busy) return;
+      busy = true;
+      button.disabled = true;
+      status.textContent = messages.sending;
+      let sent = false;
+      try {
+        await loadWidget(lang, strings);
+        payload ??= (await widget.verify?.())?.payload;
+        if (!payload) throw new Error('captcha');
+        const data = new FormData(form);
+        data.set('altcha', payload);
+        const response = await fetch(form.action, {
+          method: 'POST',
+          body: data,
+          headers: { Accept: 'application/json' },
+        });
+        const body = (await response.json().catch(() => ({}))) as {
+          success?: boolean;
+          error?: string;
+        };
+        sent = response.ok && body.success === true;
+        status.textContent = sent
+          ? messages.success
+          : (messages[body.error ?? ''] ?? messages.error);
+      } catch {
+        status.textContent = messages.error;
+      } finally {
+        // A solution is valid for one submission only
+        payload = undefined;
+        widget.setState?.('unverified');
+        if (sent) form.reset();
+        busy = false;
+        button.disabled = false;
+        void prepare();
+      }
+    });
+  }
+</script>

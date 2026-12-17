@@ -1,0 +1,34 @@
+---
+// Approved comments of a post, oldest first. Text is plain and escaped by Astro.
+import type { Comment } from '../../utils/comments';
+import { useT } from '../../i18n/t';
+import { formatDate } from '../../utils/posts';
+
+interface Props {
+  comments: Comment[];
+}
+const { comments } = Astro.props;
+const t = useT(Astro.currentLocale);
+---
+
+{comments.length > 0 && (
+  <section class="border-border mt-16 border-t pt-8" aria-labelledby="comments-title">
+    <h2 id="comments-title" class="text-2xl">
+      {t.comments} <span class="text-muted font-sans text-base">({comments.length})</span>
+    </h2>
+    <ol class="mt-6 space-y-8">
+      {comments.map((c) => (
+        <li id={`kommentar-${c.id}`}>
+          <p class="font-sans text-sm">
+            <span class="font-medium">{c.name}</span>
+            <span class="text-muted">
+              {' · '}
+              <time datetime={c.date}>{formatDate(new Date(c.date), Astro.currentLocale)}</time>
+            </span>
+          </p>
+          <p class="mt-2 whitespace-pre-line [overflow-wrap:anywhere]">{c.message}</p>
+        </li>
+      ))}
+    </ol>
+  </section>
+)}

@@ -28,4 +28,28 @@ export default {
   send: 'Nachricht senden',
   formNotConfigured: 'Dieses Formular ist noch nicht verbunden.',
   tagDescription: 'Alle Beiträge mit dem Schlagwort „{tag}“.',
+  comments: 'Kommentare',
+  commentFormTitle: 'Kommentar schreiben',
+  commentLabel: 'Kommentar',
+  commentNote:
+    'Kommentare erscheinen erst nach einer Prüfung. Bitte nenne oder beschreibe keine anderen Personen, die erkannt werden könnten.',
+  commentPrivacy: 'Datenschutz',
+  commentSubmit: 'Kommentar senden',
+  commentSending: 'Wird gesendet …',
+  commentSuccess: 'Danke! Dein Kommentar erscheint hier, sobald er geprüft wurde.',
+  commentErrorCaptcha: 'Die Prüfung gegen Spam ist fehlgeschlagen. Bitte versuche es noch einmal.',
+  commentErrorQuota:
+    'Im Moment können keine Kommentare angenommen werden. Bitte versuche es später noch einmal.',
+  commentError: 'Der Kommentar konnte nicht gesendet werden. Bitte versuche es später noch einmal.',
+  commentNoScript: 'Zum Kommentieren wird JavaScript benötigt.',
+  captcha: {
+    label: 'Ich bin kein Roboter',
+    verifying: 'Wird geprüft …',
+    verified: 'Geprüft',
+    error: 'Prüfung fehlgeschlagen. Bitte versuche es später noch einmal.',
+    expired: 'Prüfung abgelaufen. Bitte versuche es noch einmal.',
+    verificationRequired: 'Prüfung erforderlich.',
+    waitAlert: 'Wird geprüft … bitte warten.',
+    footer: 'Geschützt durch ALTCHA',
+  },
 } satisfies typeof en;
