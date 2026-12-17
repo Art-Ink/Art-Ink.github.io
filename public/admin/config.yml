@@ -5,7 +5,7 @@
 # ---------------------------------------------------------------------------
 backend:
   name: github
-  repo: OWNER/REPO # TODO: GitHub user/repo eintragen
+  repo: Art-Ink/Art-Ink.github.io
   branch: main
 
 # ---------------------------------------------------------------------------
