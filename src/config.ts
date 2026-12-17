@@ -42,7 +42,7 @@ export const blog = {
 
 // Comments: form below posts, sent through Formdall to a mailbox. Always shown in dev.
 export const comments = {
-  enabled: false,
+  enabled: true,
   action: 'https://api.formdall.de/api/v1/f/dLrTUQZNFG5srMMzjWoLtHZgu7WNttLoUS56luYA',
   honeypot: '_url', // field name from the Formdall embed snippet
 };
