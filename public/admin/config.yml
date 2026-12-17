@@ -1,0 +1,70 @@
+# yaml-language-server: $schema=https://unpkg.com/@sveltia/cms/schema/sveltia-cms.json
+
+# ---------------------------------------------------------------------------
+# Backend: GitHub, sign-in via personal access token (no OAuth app needed)
+# ---------------------------------------------------------------------------
+backend:
+  name: github
+  repo: OWNER/REPO # TODO: GitHub user/repo eintragen
+  branch: main
+
+# ---------------------------------------------------------------------------
+# Media: global default (must be absolute); the blog collection overrides it
+# ---------------------------------------------------------------------------
+media_folder: /src/assets/blog
+public_folder: /src/assets/blog
+
+# ---------------------------------------------------------------------------
+# Output: leave empty optional fields out of the frontmatter
+# (an empty heroImage: '' would fail Astro's image() validation)
+# ---------------------------------------------------------------------------
+output:
+  omit_empty_optional_fields: true
+
+# ---------------------------------------------------------------------------
+# Collections (fields mirror src/content.config.ts)
+# ---------------------------------------------------------------------------
+collections:
+  - name: blog
+    label: Beiträge
+    label_singular: Beitrag
+    folder: /src/content/blog
+    # Images in src/assets/blog, linked relative to the post file so Astro's
+    # image() schema and Markdown image optimisation can resolve them
+    media_folder: /src/assets/blog
+    public_folder: ../../assets/blog
+    extension: md
+    format: frontmatter
+    create: true
+    slug: '{{slug}}'
+    sortable_fields: [pubDate, title]
+    summary: '{{title}} ({{pubDate}})'
+    fields:
+      - { label: Titel, name: title, widget: string }
+      - {
+          label: Beschreibung,
+          name: description,
+          widget: text,
+          maxlength: 160,
+          hint: 'Höchstens 160 Zeichen, erscheint in Vorschauen und Suchmaschinen.',
+        }
+      - { label: Veröffentlicht am, name: pubDate, widget: datetime, type: date }
+      - { label: Aktualisiert am, name: updatedDate, widget: datetime, type: date, required: false }
+      - { label: Titelbild, name: heroImage, widget: image, required: false }
+      - {
+          label: Bildbeschreibung,
+          name: heroAlt,
+          widget: string,
+          required: false,
+          hint: 'Pflicht, wenn ein Titelbild gesetzt ist.',
+        }
+      - { label: Schlagwörter, name: tags, widget: list, required: false }
+      - {
+          label: Entwurf,
+          name: draft,
+          widget: boolean,
+          default: false,
+          required: false,
+          hint: 'Entwürfe erscheinen nur lokal, nicht auf der Website.',
+        }
+      - { label: Text, name: body, widget: richtext }
