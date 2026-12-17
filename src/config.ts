@@ -52,10 +52,11 @@ export const forms = {
   },
 };
 
-// Keep null: any provider loads an external script and must be added to the Datenschutz page
+// Every provider must be described on the Datenschutz page. 'goatcounter' is a pixel without a script
+// and counts only in the deploy workflow (PUBLIC_COUNT_VIEWS); the others load an external script.
 export const analytics = {
-  provider: null as null | 'plausible' | 'ga4' | 'umami',
-  id: '',
+  provider: 'goatcounter' as null | 'goatcounter' | 'plausible' | 'ga4' | 'umami',
+  id: 'melanieschuster',
   // Self-hosted Plausible or Umami: the origin serving the script, no trailing slash.
   // Empty means the hosted service. GA4 ignores it.
   host: '',

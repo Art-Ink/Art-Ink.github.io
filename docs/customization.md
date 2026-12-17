@@ -123,11 +123,15 @@ Notes:
 
 ## Analytics
 
-`src/config.ts`, `analytics.provider` (`null`, `'plausible'`, `'ga4'`, or `'umami'`) and
-`analytics.id` (the Plausible domain, the GA4 measurement id, or the Umami website id).
+`src/config.ts`, `analytics.provider` (`null`, `'goatcounter'`, `'plausible'`, `'ga4'`, or `'umami'`) and
+`analytics.id` (the GoatCounter site code, the Plausible domain, the GA4 measurement id, or the Umami website id).
 
 `analytics.host` points a self-hosted Plausible or Umami at your own origin, with no trailing slash
 (`https://stats.example.com`). Leave it empty for the hosted service, and for GA4.
+
+GoatCounter runs as a counting pixel without a script (`src/components/common/PageCounter.astro`). It
+is rendered only when `PUBLIC_COUNT_VIEWS=true` is set at build time, which `deploy.yml` does. Local
+builds and CI are not counted.
 
 ## Blog options
 

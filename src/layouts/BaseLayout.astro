@@ -6,6 +6,7 @@ import Analytics from '../components/common/Analytics.astro';
 import DemoBar from '../components/common/DemoBar.astro';
 import Footer from '../components/common/Footer.astro';
 import Header from '../components/common/Header.astro';
+import PageCounter from '../components/common/PageCounter.astro';
 import SEO from '../components/common/SEO.astro';
 import { features, site } from '../config';
 import { useT } from '../i18n/t';
@@ -58,5 +59,6 @@ type Props = ComponentProps<typeof SEO>;
       <slot />
     </main>
     <Footer />
+    <PageCounter />
   </body>
 </html>

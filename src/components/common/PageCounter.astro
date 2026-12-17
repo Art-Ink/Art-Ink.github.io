@@ -1,0 +1,21 @@
+---
+// GoatCounter as a counting pixel: no script, no referrer. Goes in <body>.
+// Only builds with PUBLIC_COUNT_VIEWS=true (deploy.yml) count; dev, previews and CI do not.
+import { analytics } from '../../config';
+
+const { provider, id } = analytics;
+const enabled = provider === 'goatcounter' && id && import.meta.env.PUBLIC_COUNT_VIEWS === 'true';
+const src = `https://${id}.goatcounter.com/count?p=${encodeURIComponent(Astro.url.pathname)}`;
+---
+
+{/* A plain <img>: astro:assets must not process a remote counter */}
+{enabled && (
+  <img
+    src={src}
+    alt=""
+    width="1"
+    height="1"
+    referrerpolicy="no-referrer"
+    class="pointer-events-none fixed bottom-0 left-0 size-px opacity-0"
+  />
+)}
