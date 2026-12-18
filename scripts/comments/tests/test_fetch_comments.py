@@ -150,7 +150,10 @@ def test_main_fails_without_touching_output_when_mailbox_fails(mailbox, capsys):
     FakeImap.fail_login = True
     assert fetch_comments.main() == 1
     assert not mailbox.exists()
-    assert "secret" not in capsys.readouterr().err
+    err = capsys.readouterr().err
+    assert "during login" in err
+    assert "login failed" in err
+    assert "secret" not in err
 
 
 def test_main_fails_without_credentials(mailbox, monkeypatch):

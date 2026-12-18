@@ -194,14 +194,23 @@ def main() -> int:
     if env.get("COMMENTS_REQUIRE_APPROVAL", "").strip().lower() == "false":
         folders.append("INBOX")
 
+    step = "connect"
     try:
         box = imaplib.IMAP4_SSL(env.get("IMAP_HOST") or "imap.gmx.net", 993, timeout=60)
+        step = "login"
         box.login(user, password)
-        raw = [m for folder in folders for m in fetch_folder(box, folder)]
+        raw = []
+        for folder in folders:
+            step = f"read {folder}"
+            raw += fetch_folder(box, folder)
+        step = "logout"
         box.logout()
     except (OSError, imaplib.IMAP4.error, RuntimeError) as err:
-        # Fail the build: publishing without comments would look like a deletion
-        print(f"Mailbox error: {type(err).__name__}", file=sys.stderr)
+        # Fail the build: publishing without comments would look like a deletion.
+        # The server reply names the cause and holds no comment content.
+        print(
+            f"Mailbox error during {step}: {type(err).__name__}: {str(err)[:200]}", file=sys.stderr
+        )
         return 1
 
     data, stats = collect(raw, known_posts())
